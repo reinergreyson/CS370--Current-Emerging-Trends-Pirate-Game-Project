@@ -1,5 +1,5 @@
 # CS370--Current-Emerging-Trends-Pirate-Game-Project
-Deep Q-Seek Learning
+Deep Q-Learning
 ## CS 370 – Pirate Intelligent Agent
 
 ### Project Overview
