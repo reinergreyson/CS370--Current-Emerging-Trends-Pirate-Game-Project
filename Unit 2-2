@@ -1,0 +1,410 @@
+CS 370 Module Two Assignment
+To Begin: Use this LastName_FirstName_Assignment2.ipynb file to complete your assignment. Look for the section header Start of Rubric Graded Items for the placeholders for your assignment.
+
+When Finished: When you have completed your work, download the project as an HTML file and submit the HTML file. Make sure that your file is named as specified in the rubric, and that you have addressed all of the rubric criteria in your response.
+Hint: The code samples from the Deep Learning with Keras required readings pages 16-21 have been pre-loaded for you in the Example_Code_Assignment2.ipynb file. Some of the foundational starter code has also been added here as a starting point for your assignment as applicable.
+Note: For compatability purposes, libraries have been updated from those used in the required readings to match to current versions; hence some of the package invocations may differ slightly from the book. The affected lines of code have comments added to the right as applicable, with the old code commented out above for reference.
+GPU/CUDA/Memory Warnings/Errors: You may receive some errors referencing that GPUs will not be used, CUDA could not be found, or free system memory allocation errors. These and a few others, are standard errors that can be ignored here as they are environment based.
+
+Example messages:
+Could not find cuda drivers on your machine, GPU will not be used.
+Please check linkage and avoid linking the same target more than once.
+E external/local_xla/xla/stream_executor/cuda/cuda_platform.cc:51] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+Allocation of ######## exceeds 10% of free system memory
+Required Baseline Starter Code
+Installing Required Packages
+This is to install necessary components to run the assignment
+
+Hint: Ensure that you run all starter code blocks before running your code from the Start of Rubric Graded Items sections.
+!pip install -r requirements.txt
+Collecting numpy==1.26 (from -r requirements.txt (line 1))
+  Downloading numpy-1.26.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (58 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 58.5/58.5 kB 1.4 MB/s eta 0:00:00ta 0:00:01
+Collecting keras==3.10.0 (from -r requirements.txt (line 2))
+  Downloading keras-3.10.0-py3-none-any.whl.metadata (6.0 kB)
+Requirement already satisfied: absl-py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (2.1.0)
+Requirement already satisfied: rich in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (13.7.1)
+Requirement already satisfied: namex in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (0.0.8)
+Requirement already satisfied: h5py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (3.11.0)
+Requirement already satisfied: optree in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (0.12.1)
+Requirement already satisfied: ml-dtypes in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (0.4.0)
+Requirement already satisfied: packaging in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.10.0->-r requirements.txt (line 2)) (24.1)
+Requirement already satisfied: typing-extensions>=4.5.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from optree->keras==3.10.0->-r requirements.txt (line 2)) (4.12.2)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras==3.10.0->-r requirements.txt (line 2)) (3.0.0)
+Requirement already satisfied: pygments<3.0.0,>=2.13.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras==3.10.0->-r requirements.txt (line 2)) (2.18.0)
+Requirement already satisfied: mdurl~=0.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from markdown-it-py>=2.2.0->rich->keras==3.10.0->-r requirements.txt (line 2)) (0.1.2)
+Downloading numpy-1.26.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.2/18.2 MB 50.8 MB/s eta 0:00:00:00:0100:01
+Downloading keras-3.10.0-py3-none-any.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 19.8 MB/s eta 0:00:00:00:01
+Installing collected packages: numpy, keras
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.26.4
+    Uninstalling numpy-1.26.4:
+      Successfully uninstalled numpy-1.26.4
+  Attempting uninstall: keras
+    Found existing installation: keras 3.4.1
+    Uninstalling keras-3.4.1:
+      Successfully uninstalled keras-3.4.1
+Successfully installed keras-3.10.0 numpy-1.26.0
+
+[notice] A new release of pip is available: 24.1.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Loading the Required Libraries
+Warnings: As a reminder, you may receive some errors here, these are standard errors that can be ignored as they are environment based.
+Potentially helpful links:
+
+https://keras.io/
+https://keras.io/api/datasets/
+https://keras.io/api/models/
+https://keras.io/api/layers/
+https://keras.io/api/optimizers/
+https://keras.io/api/utils/python_utils/
+from __future__ import print_function
+import numpy as np
+from keras.datasets import mnist
+from keras.models import Sequential
+#from keras.layers.code import Dense, Activation # From the book, code replaced below
+from keras.layers import Dense, Activation, Input # syntax change due to version bump
+from keras.optimizers import SGD
+#from keras.utils import np_utils # From the book, code replaced below
+from keras.utils import to_categorical # syntax change due to version bump
+Generating a Numpy Random Seed For Reproducibility
+Note: The best practice is to not reseed a BitGenerator, but rather to recreate a new one. While this method for the the seed generation is considered a legacy function, here we use it to as a way to ensure reproducible results for repeatble course submissions.
+Potentially helpful links:
+
+https://keras.io/api/utils/python_utils/
+np.random.seed(1671) # for reproducibility
+Network and Training Parameters
+Warnings: As a reminder, you may receive some errors here, these are standard errors that can be ignored as they are environment based.
+NB_EPOCH = 20
+BATCH_SIZE = 128
+VERBOSE = 1
+NB_CLASSES = 10 # number of outputs = number of digits
+OPTIMIZER = SGD() # SGD optimizer, explained later in this chapter
+N_HIDDEN = 128
+VALIDATION_SPLIT = 0.2 # how much TRAIN is reserved for VALIDATION
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1794142286.478683     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.536004     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.538975     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.543135     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.545894     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.548531     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.736844     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.738523     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794142286.739999     359 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+Spliting Data Into Train and Test Sets
+# data: shuffled and split between train and test sets
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+Downloading data from https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+11490434/11490434 ━━━━━━━━━━━━━━━━━━━━ 0s 0us/step
+Shaping
+# X_train is 60000 rows of 28x28 values --> reshaped in 60000 x 784
+
+RESHAPED = 784
+
+X_train = X_train.reshape(60000, RESHAPED)
+X_test = X_test.reshape(10000, RESHAPED)
+X_train = X_train.astype('float32')
+X_test = X_test.astype('float32')
+# normalize
+X_train /= 255
+X_test /= 255
+
+print(X_train.shape[0], 'train samples')
+print(X_test.shape[0], 'test samples')
+60000 train samples
+10000 test samples
+# convert class vectors to binary class matrices
+
+# Y_train = np_utils.to_categorical(y_train, NB_CLASSES) # From the book, code replaced below
+Y_train = to_categorical(y_train, NB_CLASSES) # Updated for current version
+
+#Y_test = np_utils.to_categorical(y_test, NB_CLASSES) # From the book, code replaced below
+Y_test = to_categorical(y_test, NB_CLASSES) # Updated for current version
+Start of Rubric Graded Items
+To Begin: Once you have reviewed the output of the blocks above, use the blocks below to complete your assignment portions.
+Hint: As a reminder, the code samples from the Deep Learning with Keras required readings pages 16-21 have been pre-loaded for you in the Example_Code_Assignment2.ipynb file. Some of the foundational starter code has also been added here as a starting point for your assignment as applicable in the cells above.
+Notebook Configuration and Naming Convention
+Click on LastName_FirstName_Assignment2.ipynb in the filetree and rename it following that convention. For example, if your name is Jane Doe, you would rename the file Doe_Jane_Assignment2.ipynb for later submission.
+
+Establishes Accuracy Scores with Two Hidden Layers
+Follow the examples in the book to establish an accuracy rate for the training, validation, and test data sets with two hidden layers.
+
+Note: The example model configurations provided below must be modified for your assignment submission. Some lines are standard commands.
+Hint: Read through the MNIST handwritten digits example on pages 16-24 of Deep Learning with Keras. The code from pages 16-18 have been copied over to this Jupyter Notebook file for you as applicable in the cells above above for the minimum required baseline code. The hidden layers examples are provided starting on page 22, ensure to keep example modifications from above in mind when building out the rest of your assignment code blocks. The code below can be copied and used to start building out your hidden layers task.
+
+Book Example Code Snippet: A simple neural net in Keras
+# 10 outputs
+# final stage is softmax
+model = Sequential()
+# model.add(Dense(NB_CLASSES, input_shape=(RESHAPED,))) # From the book, code replaced below
+model.add(Input(shape=(RESHAPED,))) # Updated for current version
+model.add(Dense(NB_CLASSES)) # Updated for current version
+model.add(Activation('softmax'))
+model.summary()
+model.compile(loss='categorical_crossentropy', optimizer=OPTIMIZER, metrics=['accuracy'])
+history = model.fit(X_train, Y_train, batch_size=BATCH_SIZE, epochs=NB_EPOCH, verbose=VERBOSE,
+validation_split=VALIDATION_SPLIT)
+score = model.evaluate(X_test, Y_test, verbose=VERBOSE)
+print("Test Score:", score[0])
+print("Test Accuracy:", score[1])
+Warnings: As a reminder, you may receive some errors in the model here, these are standard errors that can be ignored as they are environment based.
+Potentially helpful links:
+
+https://keras.io/api/models/sequential/
+https://keras.io/api/layers/activations/
+https://keras.io/api/models/sequential/#add-method
+https://keras.io/api/layers/
+https://keras.io/api/layers/core_layers/
+https://keras.io/api/models/model_training_apis/#compile-method
+https://keras.io/api/models/model_training_apis/#fit-method
+https://keras.io/api/models/model_training_apis/#evaluate-method
+ 
+Establishes Accuracy Scores by Varying Parameters
+Pick one parameter and run two or three different experiments modifying the parameter values to establish accuracy scores with different parameter values. Make sure the experiments result in significant changes in accuracy rates. Be sure to place each experiment in a different code block so that your instructor can view all of your changes.
+
+Note: You may have to do some research beyond the information provided in the book to implement these changes. Remember to copy your model definition, compilation, training, and evaluation blocks to test your experiment.
+Hint: Sample parameters that you can overwrite here were used in the Network and Training Parameters section above. This is not all inclusive and just provided as a baseline. See the additional example parameters starting on page 25 in the Deep Learning with Keras book.
+
+Important: When codifying your experiements, ensure that you include the replacement variable in the cell below, followed by the hidden layers code you developed in the rubric item above.
+
+Book Example Code Snippet: Copied from cell above for quick reference to variable naming
+NB_EPOCH = 20
+BATCH_SIZE = 128
+VERBOSE = 1
+NB_CLASSES = 10 # number of outputs = number of digits
+OPTIMIZER = SGD() # SGD optimizer, explained later in this chapter
+N_HIDDEN = 128
+VALIDATION_SPLIT = 0.2 # how much TRAIN is reserved for VALIDATION
+Potentially helpful links:
+
+https://keras.io/api/models/model_training_apis/#fit-method
+Experiment 1
+Hint: When modifying parameters that will impact the optimization of the solution, ensure that you add the OPTIMIZER = SGD() line before your code with the hidden layers from above.
+#Experiment 1: Increase hidden neurons from 128 to 256
+
+N_HIDDEN = 256
+OPTIMIZER = SGD()
+
+#Build model
+model= Sequential()
+
+model.add(Input(shape=(RESHAPED,)))
+
+# First hidden layer
+model.add(Dense(N_HIDDEN))
+model.add(Activation('relu'))
+
+# Second hidden layer
+model.add(Dense(N_HIDDEN))
+model.add(Activation('relu'))
+
+# Output layer
+model.add(Dense(NB_CLASSES))
+model.add(Activation('softmax'))
+
+# Compile model
+model.compile(
+    loss='categorical_crossentropy',
+    optimizer=OPTIMIZER,
+    metrics=['accuracy']
+)
+
+# Train model
+history = model.fit(
+    X_train,
+    Y_train,
+    batch_size=BATCH_SIZE,
+    epochs=NB_EPOCH,
+    verbose=VERBOSE,
+    validation_split=VALIDATION_SPLIT
+)
+
+# Evaluate madel
+score = model.evaluate(X_test, Y_test, verbose=VERBOSE)
+
+# Display results
+print("\nExperiment 1 - Training Accuracy:",
+      history.history['accuracy'][-1])
+
+print("Experiment 1 - Validation Accuracy:",
+      history.history['val_accuracy'][-1])
+
+print("Experiment 1 -Test Loss:", score[0])
+
+print ("Experiment 1 - Test Accuracy:", score [1])
+Epoch 1/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 2s 5ms/step - accuracy: 0.5069 - loss: 1.8278 - val_accuracy: 0.8564 - val_loss: 0.6789
+Epoch 2/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.8501 - loss: 0.6275 - val_accuracy: 0.8871 - val_loss: 0.4333
+Epoch 3/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.8828 - loss: 0.4397 - val_accuracy: 0.9002 - val_loss: 0.3640
+Epoch 4/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.8963 - loss: 0.3785 - val_accuracy: 0.9084 - val_loss: 0.3290
+Epoch 5/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9042 - loss: 0.3402 - val_accuracy: 0.9147 - val_loss: 0.3046
+Epoch 6/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9115 - loss: 0.3188 - val_accuracy: 0.9180 - val_loss: 0.2876
+Epoch 7/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9140 - loss: 0.2992 - val_accuracy: 0.9237 - val_loss: 0.2743
+Epoch 8/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9185 - loss: 0.2845 - val_accuracy: 0.9262 - val_loss: 0.2626
+Epoch 9/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9241 - loss: 0.2681 - val_accuracy: 0.9302 - val_loss: 0.2520
+Epoch 10/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9248 - loss: 0.2659 - val_accuracy: 0.9306 - val_loss: 0.2443
+Epoch 11/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9303 - loss: 0.2452 - val_accuracy: 0.9340 - val_loss: 0.2344
+Epoch 12/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9338 - loss: 0.2366 - val_accuracy: 0.9361 - val_loss: 0.2263
+Epoch 13/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9326 - loss: 0.2361 - val_accuracy: 0.9379 - val_loss: 0.2192
+Epoch 14/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9379 - loss: 0.2238 - val_accuracy: 0.9391 - val_loss: 0.2131
+Epoch 15/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9387 - loss: 0.2157 - val_accuracy: 0.9416 - val_loss: 0.2078
+Epoch 16/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9420 - loss: 0.2068 - val_accuracy: 0.9440 - val_loss: 0.2019
+Epoch 17/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9435 - loss: 0.1997 - val_accuracy: 0.9442 - val_loss: 0.1985
+Epoch 18/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9452 - loss: 0.1987 - val_accuracy: 0.9463 - val_loss: 0.1927
+Epoch 19/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9455 - loss: 0.1914 - val_accuracy: 0.9472 - val_loss: 0.1888
+Epoch 20/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9461 - loss: 0.1871 - val_accuracy: 0.9487 - val_loss: 0.1831
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9391 - loss: 0.2125
+
+Experiment 1 - Training Accuracy: 0.9477499723434448
+Experiment 1 - Validation Accuracy: 0.9486666917800903
+Experiment 1 -Test Loss: 0.18343515694141388
+Experiment 1 - Test Accuracy: 0.9480999708175659
+Experiment 2
+Hint: When modifying parameters that will impact the optimization of the solution, ensure that you add the OPTIMIXER = SGD() line before your code with the hidden layers from above.
+# Experiment 2: Decrease hidden neurons from 126 to 64
+
+N_HIDDEN= 64
+OPTIMIZER = SGD()
+
+model = Sequential()
+model.add(Input(shape=(RESHAPED,)))
+
+# First hidden layer
+model.add(Dense(N_HIDDEN))
+model.add(Activation('relu'))
+
+#Second hidden layer
+model.add(Dense(N_HIDDEN))
+model.add(Activation('relu'))
+
+# Output layer
+model.add(Dense(NB_CLASSES))
+model.add(Activation('softmax'))
+
+model.summary()
+
+model.compile(
+    loss='categorical_crossentropy',
+    optimizer=OPTIMIZER,
+    metrics=['accuracy']
+)
+
+history = model.fit(
+    X_train,
+    Y_train,
+    batch_size=BATCH_SIZE,
+    epochs=NB_EPOCH,
+    verbose=VERBOSE,
+    validation_split=VALIDATION_SPLIT
+)
+
+score = model.evaluate(
+    X_test,
+    Y_test,
+    verbose=VERBOSE
+)
+
+print("\nExperiment 2 - Training Accuracy:",
+      history.history['accuracy'][-1])
+print("\nExperiment 2 - Validation Accuracy:",
+      history.history['val_accuracy'][-1])
+print("Experiment 2 - Test Loss:", score[0])
+print(" Experiment 2 - TEst Accuracy:", score[1])
+Model: "sequential_21"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_46 (Dense)                │ (None, 64)             │        50,240 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_45 (Activation)      │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_47 (Dense)                │ (None, 64)             │         4,160 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_46 (Activation)      │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_48 (Dense)                │ (None, 10)             │           650 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_47 (Activation)      │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 55,050 (215.04 KB)
+ Trainable params: 55,050 (215.04 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 2s 4ms/step - accuracy: 0.4610 - loss: 1.8515 - val_accuracy: 0.8373 - val_loss: 0.7406
+Epoch 2/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.8364 - loss: 0.6736 - val_accuracy: 0.8827 - val_loss: 0.4556
+Epoch 3/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.8792 - loss: 0.4553 - val_accuracy: 0.8974 - val_loss: 0.3773
+Epoch 4/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.8913 - loss: 0.3952 - val_accuracy: 0.9032 - val_loss: 0.3412
+Epoch 5/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9024 - loss: 0.3518 - val_accuracy: 0.9097 - val_loss: 0.3181
+Epoch 6/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9046 - loss: 0.3349 - val_accuracy: 0.9137 - val_loss: 0.3004
+Epoch 7/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9111 - loss: 0.3092 - val_accuracy: 0.9178 - val_loss: 0.2881
+Epoch 8/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9151 - loss: 0.3007 - val_accuracy: 0.9202 - val_loss: 0.2767
+Epoch 9/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9182 - loss: 0.2880 - val_accuracy: 0.9243 - val_loss: 0.2673
+Epoch 10/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9217 - loss: 0.2787 - val_accuracy: 0.9248 - val_loss: 0.2617
+Epoch 11/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9230 - loss: 0.2699 - val_accuracy: 0.9267 - val_loss: 0.2552
+Epoch 12/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9274 - loss: 0.2583 - val_accuracy: 0.9299 - val_loss: 0.2468
+Epoch 13/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9260 - loss: 0.2564 - val_accuracy: 0.9315 - val_loss: 0.2422
+Epoch 14/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9316 - loss: 0.2379 - val_accuracy: 0.9325 - val_loss: 0.2365
+Epoch 15/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9315 - loss: 0.2398 - val_accuracy: 0.9327 - val_loss: 0.2321
+Epoch 16/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9336 - loss: 0.2342 - val_accuracy: 0.9348 - val_loss: 0.2270
+Epoch 17/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9336 - loss: 0.2322 - val_accuracy: 0.9360 - val_loss: 0.2237
+Epoch 18/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9377 - loss: 0.2198 - val_accuracy: 0.9368 - val_loss: 0.2190
+Epoch 19/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9363 - loss: 0.2235 - val_accuracy: 0.9388 - val_loss: 0.2158
+Epoch 20/20
+375/375 ━━━━━━━━━━━━━━━━━━━━ 1s 2ms/step - accuracy: 0.9369 - loss: 0.2204 - val_accuracy: 0.9403 - val_loss: 0.2103
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 3ms/step - accuracy: 0.9311 - loss: 0.2438
+
+Experiment 2 - Training Accuracy: 0.9384166598320007
+
+Experiment 2 - Validation Accuracy: 0.9403333067893982
+Experiment 2 - Test Loss: 0.21054168045520782
+ Experiment 2 - TEst Accuracy: 0.9401000142097473
+Experiment 3 (Optional)
+Hint: When modifying parameters that will impact the optimization of the solution, ensure that you add the OPTIMIZER = SGD() line before your code with the hidden layers from above.
+ 
+Explains Changes in Accuracy Rates
+Create a Markdown cell in your Jupyter Notebook after your code and its outputs. In this cell, explain the changes in accuracy rates by comparing and contrasting your results from Steps 3 and 4. What happens to the accuracy rates for the training, validation, and test data sets as you change the parameters. Why?
+
+Hint: To use the markdown block below, double click in the Type Markdown and LaTeX: 𝛼2 block below, to turn it back to html, Run the cell.
+Potentially helpful links:
+
+https://jupyter-notebook.readthedocs.io/en/stable/examples/Notebook/Working%20With%20Markdown%20Cells.html
