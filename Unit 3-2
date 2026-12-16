@@ -1,0 +1,454 @@
+3-2 Assignment: Identifying CIFAR-10 Images
+To Begin: Run all code blocks and observe the output. Once you have reviewed the sample output. Use the LastName_FirstName_Assignment2.ipynb file to complete your assignment.
+Note: For compatability purposes, libraries have been updated from those used in the required readings to match to current versions; hence some of the package invocations may differ slightly from the book. The affected lines of code have comments added to the right as applicable, with the old code commented out above for reference.
+GPU/CUDA/Memory Warnings/Errors: You may receive some errors referencing that GPUs will not be used, CUDA could not be found, or free system memory allocation errors. These and a few others, are standard errors that can be ignored here as they are environment based.
+
+Example messages:
+Could not find cuda drivers on your machine, GPU will not be used.
+Please check linkage and avoid linking the same target more than once.
+E external/local_xla/xla/stream_executor/cuda/cuda_platform.cc:51] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+Allocation of ######## exceeds 10% of free system memory
+Installing Required Packages
+This is to install necessary components to run the assignment
+
+!pip install -r requirements.txt
+Collecting numpy==1.26 (from -r requirements.txt (line 1))
+  Downloading numpy-1.26.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (58 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 58.5/58.5 kB 1.5 MB/s eta 0:00:00
+Collecting keras==3.5.0 (from -r requirements.txt (line 2))
+  Downloading keras-3.5.0-py3-none-any.whl.metadata (5.8 kB)
+Requirement already satisfied: Tensorflow==2.17 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from -r requirements.txt (line 3)) (2.17.0)
+Requirement already satisfied: absl-py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (2.1.0)
+Requirement already satisfied: rich in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (13.7.1)
+Requirement already satisfied: namex in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (0.0.8)
+Requirement already satisfied: h5py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (3.11.0)
+Requirement already satisfied: optree in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (0.12.1)
+Requirement already satisfied: ml-dtypes in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (0.4.0)
+Requirement already satisfied: packaging in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras==3.5.0->-r requirements.txt (line 2)) (24.1)
+Requirement already satisfied: astunparse>=1.6.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (1.6.3)
+Requirement already satisfied: flatbuffers>=24.3.25 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (24.3.25)
+Requirement already satisfied: gast!=0.5.0,!=0.5.1,!=0.5.2,>=0.2.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (0.6.0)
+Requirement already satisfied: google-pasta>=0.1.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (0.2.0)
+Requirement already satisfied: libclang>=13.0.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (18.1.1)
+Requirement already satisfied: opt-einsum>=2.3.2 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (3.3.0)
+Requirement already satisfied: protobuf!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.20.3 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (4.25.3)
+Requirement already satisfied: requests<3,>=2.21.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (2.32.3)
+Requirement already satisfied: setuptools in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (71.1.0)
+Requirement already satisfied: six>=1.12.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (1.16.0)
+Requirement already satisfied: termcolor>=1.1.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (2.4.0)
+Requirement already satisfied: typing-extensions>=3.6.6 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (4.12.2)
+Requirement already satisfied: wrapt>=1.11.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (1.16.0)
+Requirement already satisfied: grpcio<2.0,>=1.24.3 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (1.65.1)
+Requirement already satisfied: tensorboard<2.18,>=2.17 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (2.17.0)
+Requirement already satisfied: tensorflow-io-gcs-filesystem>=0.23.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from Tensorflow==2.17->-r requirements.txt (line 3)) (0.37.1)
+Requirement already satisfied: wheel<1.0,>=0.23.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from astunparse>=1.6.0->Tensorflow==2.17->-r requirements.txt (line 3)) (0.43.0)
+Requirement already satisfied: charset-normalizer<4,>=2 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from requests<3,>=2.21.0->Tensorflow==2.17->-r requirements.txt (line 3)) (3.3.2)
+Requirement already satisfied: idna<4,>=2.5 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from requests<3,>=2.21.0->Tensorflow==2.17->-r requirements.txt (line 3)) (3.7)
+Requirement already satisfied: urllib3<3,>=1.21.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from requests<3,>=2.21.0->Tensorflow==2.17->-r requirements.txt (line 3)) (2.2.2)
+Requirement already satisfied: certifi>=2017.4.17 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from requests<3,>=2.21.0->Tensorflow==2.17->-r requirements.txt (line 3)) (2024.7.4)
+Requirement already satisfied: markdown>=2.6.8 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from tensorboard<2.18,>=2.17->Tensorflow==2.17->-r requirements.txt (line 3)) (3.6)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from tensorboard<2.18,>=2.17->Tensorflow==2.17->-r requirements.txt (line 3)) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from tensorboard<2.18,>=2.17->Tensorflow==2.17->-r requirements.txt (line 3)) (3.0.3)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras==3.5.0->-r requirements.txt (line 2)) (3.0.0)
+Requirement already satisfied: pygments<3.0.0,>=2.13.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras==3.5.0->-r requirements.txt (line 2)) (2.18.0)
+Requirement already satisfied: mdurl~=0.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from markdown-it-py>=2.2.0->rich->keras==3.5.0->-r requirements.txt (line 2)) (0.1.2)
+Requirement already satisfied: MarkupSafe>=2.1.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from werkzeug>=1.0.1->tensorboard<2.18,>=2.17->Tensorflow==2.17->-r requirements.txt (line 3)) (2.1.5)
+Downloading numpy-1.26.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.2/18.2 MB 47.5 MB/s eta 0:00:00:00:0100:01
+Downloading keras-3.5.0-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 20.0 MB/s eta 0:00:00:00:01
+Installing collected packages: numpy, keras
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.26.4
+    Uninstalling numpy-1.26.4:
+      Successfully uninstalled numpy-1.26.4
+  Attempting uninstall: keras
+    Found existing installation: keras 3.4.1
+    Uninstalling keras-3.4.1:
+      Successfully uninstalled keras-3.4.1
+Successfully installed keras-3.5.0 numpy-1.26.0
+
+[notice] A new release of pip is available: 24.1.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+from keras.datasets import cifar10
+from keras.utils import to_categorical # Syntax change due to version bump
+from keras.models import Sequential
+from keras.layers import Dense, Dropout, Activation, Flatten # Syntax change due to version bump
+from keras.layers import Conv2D, MaxPooling2D
+from keras.optimizers import SGD, Adam, RMSprop
+import matplotlib.pyplot as plt
+import tensorflow as tf
+import os # For saving model purposes
+Note: # Logs that appear below are informational!
+# CIFAR_10 is a set of 60K images 32 x 32 pixels on 3 channels
+IMG_CHANNELS = 3
+IMG_ROWS = 32
+IMG_COLS = 32
+
+# Constant 
+BATCH_SIZE = 128
+NB_EPOCH = 20
+NB_CLASSES = 10
+VERBOSE = 1
+VALIDATION_SPLIT = 0.2
+OPTIM = RMSprop()
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1794659132.177737     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.606328     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.609905     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.613832     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.616680     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.619355     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.808109     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.809771     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1794659133.811295     361 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+Note:
+If an UNKNOWN ERROR LOG DISPLAYS, it's just tensorflow trying to connect to GPU.
+It'll simply redirect and use the CPU!
+# Load the datasets
+(X_train, y_train), (X_test, y_test) = cifar10.load_data()
+print('X_train shape:', X_train.shape)
+print(X_train.shape[0], 'train samples')
+print(X_test.shape[0], 'test samples')
+Downloading data from https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
+170498071/170498071 ━━━━━━━━━━━━━━━━━━━━ 57s 0us/step
+X_train shape: (50000, 32, 32, 3)
+50000 train samples
+10000 test samples
+Note:
+One-hot Encoding & Normalization of images
+In the book, the older version is:
+Y_train = np_utils.to_categorical(y_train, NB_CLASSES)
+Y_train = to_categorical(y_train, NB_CLASSES)
+Y_test = to_categorical(y_test, NB_CLASSES)
+                        
+# float and normalization
+X_train = X_train.astype('float32')
+X_test = X_test.astype('float32')
+X_train /= 255
+X_test /= 255
+# Network
+model = Sequential()
+model.add(Conv2D(32, (3, 3), padding="same",
+                input_shape=(IMG_ROWS, IMG_COLS, IMG_CHANNELS)))
+model.add(Activation('relu'))
+model.add(MaxPooling2D(pool_size=(2, 2)))
+model.add(Dropout(0.25))
+model.add(Flatten())
+model.add(Dense(512))
+model.add(Activation('relu'))
+model.add(Dropout(0.5))
+model.add(Dense(NB_CLASSES))
+model.add(Activation('softmax'))
+model.summary()
+# Below red is simply a userwarning. 
+/home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages/keras/src/layers/convolutional/base_conv.py:107: UserWarning: Do not pass an `input_shape`/`input_dim` argument to a layer. When using Sequential models, prefer using an `Input(shape)` object as the first layer in the model instead.
+  super().__init__(activity_regularizer=activity_regularizer, **kwargs)
+Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ conv2d (Conv2D)                 │ (None, 32, 32, 32)     │           896 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation (Activation)         │ (None, 32, 32, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d (MaxPooling2D)    │ (None, 16, 16, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout (Dropout)               │ (None, 16, 16, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ flatten (Flatten)               │ (None, 8192)           │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense (Dense)                   │ (None, 512)            │     4,194,816 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_1 (Activation)       │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_1 (Dropout)             │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 10)             │         5,130 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_2 (Activation)       │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 4,200,842 (16.02 MB)
+ Trainable params: 4,200,842 (16.02 MB)
+ Non-trainable params: 0 (0.00 B)
+Note:
+Training...
+
+NOTE: THIS MAY TAKE SOME TIME. Go grab a cup of coffee!
+model.compile(loss="categorical_crossentropy", optimizer=OPTIM, metrics=["accuracy"])
+model.fit(X_train, Y_train, batch_size=BATCH_SIZE, epochs=NB_EPOCH, validation_split=VALIDATION_SPLIT, verbose=VERBOSE)
+score = model.evaluate(X_test, Y_test, batch_size=BATCH_SIZE, verbose=VERBOSE)
+print('Test Score:', score[0])
+print('Test Accuracy:', score[1])
+Epoch 1/20
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1794659361.622354     616 service.cc:146] XLA service 0x720738007000 initialized for platform CUDA (this does not guarantee that XLA will be used). Devices:
+I0000 00:00:1794659361.622381     616 service.cc:154]   StreamExecutor device (0): Tesla T4, Compute Capability 7.5
+ 42/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.1625 - loss: 2.3641
+I0000 00:00:1794659365.098216     616 device_compiler.h:188] Compiled cluster using XLA!  This line is logged at most once for the lifetime of the process.
+313/313 ━━━━━━━━━━━━━━━━━━━━ 8s 13ms/step - accuracy: 0.3001 - loss: 1.9547 - val_accuracy: 0.3894 - val_loss: 1.6324
+Epoch 2/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.4901 - loss: 1.4269 - val_accuracy: 0.5142 - val_loss: 1.3593
+Epoch 3/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.5425 - loss: 1.2821 - val_accuracy: 0.5704 - val_loss: 1.2192
+Epoch 4/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.5810 - loss: 1.1877 - val_accuracy: 0.6016 - val_loss: 1.1354
+Epoch 5/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.6122 - loss: 1.1097 - val_accuracy: 0.6218 - val_loss: 1.0768
+Epoch 6/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.6329 - loss: 1.0343 - val_accuracy: 0.6438 - val_loss: 1.0414
+Epoch 7/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.6529 - loss: 0.9820 - val_accuracy: 0.6234 - val_loss: 1.0851
+Epoch 8/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.6744 - loss: 0.9266 - val_accuracy: 0.6399 - val_loss: 1.0376
+Epoch 9/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.6938 - loss: 0.8833 - val_accuracy: 0.6528 - val_loss: 1.0018
+Epoch 10/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7060 - loss: 0.8340 - val_accuracy: 0.6617 - val_loss: 0.9723
+Epoch 11/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7217 - loss: 0.7854 - val_accuracy: 0.6579 - val_loss: 1.0000
+Epoch 12/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7400 - loss: 0.7455 - val_accuracy: 0.6599 - val_loss: 0.9940
+Epoch 13/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7546 - loss: 0.7057 - val_accuracy: 0.6727 - val_loss: 0.9741
+Epoch 14/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7634 - loss: 0.6765 - val_accuracy: 0.6723 - val_loss: 0.9985
+Epoch 15/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7776 - loss: 0.6305 - val_accuracy: 0.6756 - val_loss: 0.9647
+Epoch 16/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.7883 - loss: 0.6030 - val_accuracy: 0.6772 - val_loss: 0.9780
+Epoch 17/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.8004 - loss: 0.5719 - val_accuracy: 0.6719 - val_loss: 1.0372
+Epoch 18/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.8090 - loss: 0.5423 - val_accuracy: 0.6810 - val_loss: 0.9850
+Epoch 19/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.8221 - loss: 0.5125 - val_accuracy: 0.6295 - val_loss: 1.2029
+Epoch 20/20
+313/313 ━━━━━━━━━━━━━━━━━━━━ 1s 4ms/step - accuracy: 0.8272 - loss: 0.4960 - val_accuracy: 0.6843 - val_loss: 1.0711
+79/79 ━━━━━━━━━━━━━━━━━━━━ 0s 2ms/step - accuracy: 0.6797 - loss: 1.0574
+Test Score: 1.0715707540512085
+Test Accuracy: 0.6790000200271606
+# Save the model
+os.makedirs('output', exist_ok=True)
+model_json = model.to_json()
+open('./output/cifar10_architecture.json', 'w').write(model_json)
+
+# And the weights learned by our deep network on the training set
+model.save_weights('./output/cifar10.weights.h5', overwrite=True) # NOTE, it is now cifar10.weights, not cifar10_weights
+# Improving the CIFAR-10 performance with deeper network
+model = Sequential()
+model.add(Conv2D(32, (3,3), padding='same', input_shape=(IMG_ROWS, IMG_COLS, IMG_CHANNELS)))
+model.add(Activation('relu'))
+model.add(Conv2D(32, (3, 3), padding='same'))
+model.add(Activation('relu'))
+model.add(MaxPooling2D(pool_size=(2,2)))
+model.add(Dropout(0.25))
+model.add(Conv2D(64, (3, 3), padding='same'))
+model.add(Activation('relu'))
+model.add(Conv2D(64, (3, 3), padding='same'))
+model.add(Activation('relu'))
+model.add(MaxPooling2D(pool_size=(2, 2)))
+model.add(Dropout(0.25))
+model.add(Flatten())
+model.add(Dense(512))
+model.add(Activation('relu'))
+model.add(Dropout(0.5))
+model.add(Dense(NB_CLASSES))
+model.add(Activation('softmax'))
+
+model.summary()
+Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ conv2d_1 (Conv2D)               │ (None, 32, 32, 32)     │           896 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_3 (Activation)       │ (None, 32, 32, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_2 (Conv2D)               │ (None, 32, 32, 32)     │         9,248 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_4 (Activation)       │ (None, 32, 32, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_1 (MaxPooling2D)  │ (None, 16, 16, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_2 (Dropout)             │ (None, 16, 16, 32)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_3 (Conv2D)               │ (None, 16, 16, 64)     │        18,496 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_5 (Activation)       │ (None, 16, 16, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_4 (Conv2D)               │ (None, 16, 16, 64)     │        36,928 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_6 (Activation)       │ (None, 16, 16, 64)     │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_2 (MaxPooling2D)  │ (None, 8, 8, 64)       │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_3 (Dropout)             │ (None, 8, 8, 64)       │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ flatten_1 (Flatten)             │ (None, 4096)           │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 512)            │     2,097,664 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_7 (Activation)       │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_4 (Dropout)             │ (None, 512)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_3 (Dense)                 │ (None, 10)             │         5,130 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ activation_8 (Activation)       │ (None, 10)             │             0 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 2,168,362 (8.27 MB)
+ Trainable params: 2,168,362 (8.27 MB)
+ Non-trainable params: 0 (0.00 B)
+# Improving the CIFAR-10 performance with data augmentation
+from tensorflow.keras.preprocessing.image import ImageDataGenerator # Note, we are using Tensorflow's Keras package!
+from keras.datasets import cifar10
+import numpy as np
+NUM_TO_AUGMENT = 5
+# Load dataset
+(X_train, y_train), (X_test, y_test) = cifar10.load_data()
+# Normalize images
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+# load dataset
+(X_train, y_train), (X_test, y_test) = cifar10.load_data()
+
+# Augmenting
+print("Augmenting training set images...")
+datagen = ImageDataGenerator(rotation_range=40,
+                            width_shift_range=0.2,
+                            height_shift_range=0.2,
+                            zoom_range=0.2,
+                            horizontal_flip=True,
+                            fill_mode='nearest')
+Augmenting training set images...
+The Below will run to create images from the above ImageDataGenerator().
+Note: If you run it, it will take awhile!
+xtas, ytas = [], []
+
+for i in range(X_train.shape[0]):
+    num_aug = 0
+    x = X_train[i] #(3, 32, 32)
+    x = x.reshape((1,) + x.shape) # (1 , 3, 32, 32)
+    for x_aug in datagen.flow(x, batch_size=1, save_to_dir='preview', save_prefix='cifar', save_format='jpeg'):
+        if num_aug >= NUM_TO_AUGMENT:
+            break
+        xtas.append(x_aug[0])
+        num_aug += 1
+# Reload the original CIFAR-10 dataset
+(X_train, y_train), (X_test, y_test) =cifar10.load_data()
+
+#Normalize pixel values from 0-255 to 0-1
+X_train = X_train.astype('float32') / 255.0
+X_test = X_test.astype('float32') / 255.0
+
+# One-hot encoded labels
+Y_train = to_categorical(y_train, NB_CLASSES)
+Y_test = to_categorical(y_test, NB_CLASSES)
+print("Training images:", X_train.shape)
+print("Testing images:", X_test.shape)
+print("Pixel range:", X_train.min(), "to", X_train.max())
+Training images: (50000, 32, 32, 3)
+Testing images: (10000, 32, 32, 3)
+Pixel range: 0.0 to 1.0
+optimizer = RMSprop() # Recreating the optimizer
+
+#for the datagen
+datagen.fit(X_train)
+
+model.compile(loss="categorical_crossentropy", optimizer=optimizer, metrics=["accuracy"])
+
+# train changed from model.fit_generator()
+history = model.fit(
+    datagen.flow(X_train, Y_train, batch_size=BATCH_SIZE),
+    steps_per_epoch=X_train.shape[0] // BATCH_SIZE,
+    epochs=NB_EPOCH,
+    validation_data=tf.data.Dataset.from_tensor_slices((X_test, Y_test)).batch(BATCH_SIZE),
+    verbose=VERBOSE
+)
+
+# score = model.evaluate(X_test, Y_test, batch_size=BATCH_SIZE, verbose=VERBOSE)
+
+print("Test Score:", score[0])
+print("Test Accuracy:", score[1])
+Epoch 1/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 27s 61ms/step - accuracy: 0.2352 - loss: 2.0702 - val_accuracy: 0.4424 - val_loss: 1.5521
+Epoch 2/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 599us/step - accuracy: 0.3750 - loss: 1.7359 - val_accuracy: 0.4619 - val_loss: 1.4920
+Epoch 3/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 56ms/step - accuracy: 0.3845 - loss: 1.6933 - val_accuracy: 0.5194 - val_loss: 1.3271
+Epoch 4/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 509us/step - accuracy: 0.3594 - loss: 1.6810 - val_accuracy: 0.4924 - val_loss: 1.3925
+Epoch 5/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 55ms/step - accuracy: 0.4427 - loss: 1.5465 - val_accuracy: 0.5105 - val_loss: 1.3893
+Epoch 6/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 530us/step - accuracy: 0.5078 - loss: 1.3634 - val_accuracy: 0.5700 - val_loss: 1.2014
+Epoch 7/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 56ms/step - accuracy: 0.4751 - loss: 1.4691 - val_accuracy: 0.5433 - val_loss: 1.2732
+Epoch 8/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 530us/step - accuracy: 0.4531 - loss: 1.4144 - val_accuracy: 0.5336 - val_loss: 1.3147
+Epoch 9/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 57ms/step - accuracy: 0.4920 - loss: 1.4093 - val_accuracy: 0.5933 - val_loss: 1.1426
+Epoch 10/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 516us/step - accuracy: 0.4062 - loss: 1.5177 - val_accuracy: 0.5430 - val_loss: 1.2798
+Epoch 11/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 56ms/step - accuracy: 0.5033 - loss: 1.3767 - val_accuracy: 0.6044 - val_loss: 1.0941
+Epoch 12/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 522us/step - accuracy: 0.5781 - loss: 1.2580 - val_accuracy: 0.5687 - val_loss: 1.2377
+Epoch 13/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 24s 61ms/step - accuracy: 0.5160 - loss: 1.3468 - val_accuracy: 0.6175 - val_loss: 1.0703
+Epoch 14/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 544us/step - accuracy: 0.5859 - loss: 1.1974 - val_accuracy: 0.5731 - val_loss: 1.1940
+Epoch 15/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 23s 58ms/step - accuracy: 0.5372 - loss: 1.3028 - val_accuracy: 0.6238 - val_loss: 1.0460
+Epoch 16/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 516us/step - accuracy: 0.5391 - loss: 1.2471 - val_accuracy: 0.6523 - val_loss: 0.9800
+Epoch 17/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 55ms/step - accuracy: 0.5500 - loss: 1.2797 - val_accuracy: 0.6127 - val_loss: 1.0845
+Epoch 18/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 514us/step - accuracy: 0.5469 - loss: 1.3527 - val_accuracy: 0.6181 - val_loss: 1.1058
+Epoch 19/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 22s 55ms/step - accuracy: 0.5566 - loss: 1.2639 - val_accuracy: 0.6252 - val_loss: 1.1047
+Epoch 20/20
+390/390 ━━━━━━━━━━━━━━━━━━━━ 0s 510us/step - accuracy: 0.5703 - loss: 1.1274 - val_accuracy: 0.6135 - val_loss: 1.1249
+Test Score: 1.0715707540512085
+Test Accuracy: 0.6790000200271606
+# Evaluate the trained deeper CNN on the test dataset
+score = model.evaluate(
+    X_test,
+    Y_test,
+    batch_size=BATCH_SIZE,
+    verbose=VERBOSE
+)
+print("Final Test Score:", score[0])
+print("Final Test Accuracy:", score[1])
+79/79 ━━━━━━━━━━━━━━━━━━━━ 1s 8ms/step - accuracy: 0.6137 - loss: 1.1184
+Final Test Score: 1.1248732805252075
+Final Test Accuracy: 0.6134999990463257
+# Save the final deeper CNN architecture and weights
+import os
+os.makedirs('output', exist_ok=True)
+model_json = model.to_json()
+with open('./output/cifar10_architecture.json', 'w') as json_file:
+    json_file.write(model_json)
+    model.save_weights('./output/cifar10.weights.h5')
+    print("Final deeper CNN architecture and weights saved successfully.")
+Final deeper CNN architecture and weights saved successfully.
+MARKDOWN WORK HERE
+Analyze the ethical and privacy implications of the algorithm you just created here!
+Ethical and privacy implications
+Image recognition systems trained on facial images raises ethical and privacy concerns.
+Facial images contain biometric information that can identify individuals.
+Collectiong or using these images without consent can violate privacy and allow people to be tracked without their knowledge.
+Another concern is algorthmic bias.
+If training data does not represent defferent demographic groups fairly, the system may produce inaccurate results for certain individuals. 
+NIST(2019) found demographic differences in facial recognition accuracy, which could lead to unfair treatment or incorrect identification.
+
+Organizations should use legally obtained and representativve datasets, protect personal information, limit access to collected images, and rerularly test systems for accuracy and bias.
+Human oversigh is also important when autmated results affect people's lives.
+Although this project uses CIFAR-10 to classify onjects rather than identify people, similar  image-recognition techniques could be applies to facial images.
+Responsible use requires protecting privacy, obtaining consent and ensuring fair treatment.
+
+Reference:
+-Grother,P., Ngan, M., & Hanaoka, K, (2019). Face Recognition Vender Test (FRVT) Part 3:
+Demographic Effects. NIST, https://doi.org/10.6028/NIST.IR.8280
