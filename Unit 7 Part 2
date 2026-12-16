@@ -1,0 +1,42 @@
+  
+		Design Defense:
+PIRATE INTELLIGENT AGENT USING DEEP Q-LEARNING
+Brittany Curtis | CS 370 | 12/11/2026
+ Introduction
+The goal of the Treasure Hunt project is to develop an intelligent agent that can navigate a maze & reach a treasure location. The pirate represents an NPC & must learn how to move through the environment, avoid obstacles, & find an effective path to its goal. Instead of programming a specific route for the pirate to follow, this project uses reinforcement learning so the agent can improve its decisions through experience. Deep Q-learning combines reinforcement learning with a neural network to estimate which actions are most likely to lead to a successful outcome.
+Human & Machine Approaches to Problem-Solving
+A human solving this maze would typically begin by examining the available pathways & identifying the location of the treasure. The person would consider possible directions, avoid obvious obstacles, & choose a route that appears likely to reach the goal. If a chosen path leads to a dead end, the person can remember that mistake, backtrack, & try another route. Humans can also use visual recognition, reasoning, & previous experiences to make decisions.
+The pirate agent approaches the problem differently. It receives information about its current state in the maze & evaluates the actions available to it. The possible actions are moving left, up, right, or down. The agent does not automatically know the best route. Instead, it learns which actions are more useful by interacting with the environment & receiving rewards or penalties. Through repeated training episodes, it can improve its estimates of which movements are most likely to lead to the treasure.
+Both approaches involve evaluating possible paths, learning from unsuccessful decisions, & adjusting behavior to reach a goal. The main difference is how decisions are made. A human relies on reasoning, visual information, & memory, while the intelligent agent relies on numerical information, rewards, & learned action values. The agent can repeat training attempts consistently, but its ability to solve the maze depends on the quality of its training & learning algorithm.
+Exploration, Exploitation, & Reinforcement Learning
+Exploration & exploitation are 2 important concepts in reinforcement learning. Exploration occurs when an agent tries different actions to discover which ones produce better results. Exploitation occurs when the agent uses what it has already learned to choose the action it currently believes will produce the highest reward. Both are necessary because an agent that only explores may continue making random movements, while an agent that only exploits may repeatedly choose familiar actions without discovering better alternatives.
+For this pathfinding problem, the ideal balance changes as training progresses. Early in training, the pirate should explore frequently because it has little information about the maze. As it gains experience, it should increasingly exploit what it has learned. The project uses an epsilon-greedy strategy to manage this balance. Epsilon begins at 1.0, meaning the agent initially favors exploration. It gradually decreases toward a minimum of 0.05, allowing the agent to rely more heavily on its learned action values while retaining a small amount of exploration. This creates a gradual transition rather than relying on 1 fixed exploration-to-exploitation percentage.
+Reinforcement learning helps the pirate determine a path by allowing it to learn from the consequences of its actions. When the pirate reaches the treasure, it receives a positive reward. Invalid movements & repeatedly visiting locations can result in penalties. These rewards provide feedback about which decisions are useful & which should be avoided. The agent's objective is to learn a policy that maximizes its expected future rewards, making it more likely to reach the treasure efficiently (Sutton & Barto, 2018).
+Deep Q-Learning & Neural Networks
+Deep Q-learning was selected because it allows the pirate to estimate the value of possible actions based on its current state. In Q-learning, a Q-value represents the expected future reward associated with taking a particular action from a particular state. The agent compares these estimated values to help determine which action to take.
+A neural network makes this process possible without requiring a separate table entry for every state & action combination. In this project, the network receives the maze state as input & produces estimated values for the 4 possible movement actions. The agent can then select the action with the highest predicted value when it is exploiting its learned information. The network is trained using information from previous interactions with the maze.
+The implementation also uses experience replay & a target network. Experience replay stores previous interactions, including the state, action, reward, next state, & whether the episode ended. The agent can sample these stored experiences during training rather than learning only from its most recent action. This helps the network learn from a broader collection of experiences. The target network provides a separate set of Q-value estimates when calculating training targets. Updating it periodically helps reduce instability during learning. These techniques are important parts of deep Q-learning & have been used in research demonstrating the ability of neural networks to learn effective behavior in complex environments (Mnih et al., 2015).
+Together, the neural network, experience replay, & target network allow the pirate to improve its decisions over repeated training episodes. The approach is useful because the agent does not need to be given a predetermined route. It learns to estimate which actions are most beneficial based on feedback from the environment.
+TLDR
+The Treasure Hunt project demonstrates how artificial intelligence can be used to solve a pathfinding problem through reinforcement learning. Humans use reasoning, visual recognition, & memory to navigate a maze, while the pirate agent learns through actions, rewards, & penalties. Exploration gives the agent opportunities to discover useful paths, while exploitation allows it to apply what it has learned. Deep Q-learning uses a neural network to estimate the value of possible actions, while experience replay & a target network support the training process. These techniques provide a structured way for the pirate to learn how to navigate the maze & work toward reaching the treasure.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+References
+Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., Graves, A., Riedmiller, M., Fidjeland, A. K., Ostrovski, G., Petersen, S., Beattie, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra, D., Legg, S., & Hassabis, D. (2015). Human-level control through deep reinforcement learning. Nature, 518(7540), 529–533. https://doi.org/10.1038/nature14236
+Sutton, R. S., & Barto, A. G. (2018). Reinforcement learning: An introduction (2nd ed.). The MIT Press.
+
