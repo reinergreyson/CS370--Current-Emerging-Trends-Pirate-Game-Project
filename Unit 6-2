@@ -1,0 +1,39 @@
+
+
+
+
+Policy-Based and Actor-Critic Reinforcement Learning for CartPole
+Brittany Curtis
+CS 370: Current and Emerging Trends in Computer Science
+Module Six Assignment
+December 2026
+
+ Policy-Based and Actor-Critic Reinforcement Learning for CartPole
+Introduction
+CartPole is a reinforcement learning task in which an agent moves a cart left or right to keep a pole balanced. The environment provides a state containing measurements such as cart position, cart velocity, pole angle, and pole angular velocity. The agent receives reward for maintaining balance, so successful learning means choosing actions that maximize cumulative reward over time. In the Module Five assignment, I used a Deep Q-Network (DQN), a value-based method, and experimented with its hyperparameters. This paper considers two alternatives—REINFORCE and Advantage Actor-Critic (A2C)—and compares their learning mechanisms with DQN.
+Solving CartPole with REINFORCE
+REINFORCE is an episodic policy-gradient algorithm. Instead of estimating the value of every possible action, it directly learns a parameterized policy that outputs a probability distribution over actions. For CartPole, a neural network receives the four-dimensional state and produces probabilities for pushing left or right. The agent samples an action from this distribution, performs it in the environment, and records the state, action, reward, and action log-probability. After an episode ends, it calculates the discounted return from each time step. The policy is then updated to increase the likelihood of actions associated with higher returns and decrease the likelihood of actions associated with lower returns (Yoon, 2018).
+A simplified REINFORCE training sequence is:
+1.	Initialize policy-network parameters.
+2.	For each episode, reset CartPole and follow the current stochastic policy.
+3.	Record states, sampled actions, rewards, and log-probabilities until termination.
+4.	Calculate each time step’s discounted reward-to-go.
+5.	Use the returns to weight the log-probability gradients; update the policy by gradient ascent.
+6.	Repeat until performance is satisfactory.
+Because the return is calculated from a complete episode, REINFORCE can have high variance: one unusually short or long episode can strongly affect the update. Reward normalization or a baseline can reduce this variability, but the basic algorithm still relies on sampled episode returns.
+Solving CartPole with A2C
+A2C is an actor-critic method that combines direct policy optimization with value estimation. Its actor is a policy network that selects actions; its critic is a value network that estimates the expected future return from a state. After the actor takes an action, the environment supplies a reward and next state. The critic forms a target from the immediate reward plus a discounted estimate of the next state’s value. The difference between this target and the critic’s current estimate is a temporal-difference (TD) error, commonly used as an estimate of the advantage. Positive advantage indicates that the action performed better than expected, while negative advantage indicates worse-than-expected performance (Yoon, 2019).
+A2C updates the critic to improve its value estimate and updates the actor using the advantage to adjust the probability of the selected action. Unlike REINFORCE, it can learn from shorter rollout segments using bootstrapped value estimates rather than waiting for a complete episode. A2C is the synchronous version of the broader advantage actor-critic family; it gathers experience and synchronizes updates, whereas A3C uses asynchronous updates (Wu et al., 2017). For CartPole, the process repeats until the policy consistently keeps the pole upright for a high number of time steps.
+Policy-Based and Value-Based Approaches
+Policy-based methods optimize a policy directly: the model represents which action to take, or the probability of taking it, given a state. REINFORCE changes the policy using gradients of expected return. Value-based methods instead learn how valuable states or state-action pairs are. In DQN, the network estimates Q-values for the available actions, and the agent commonly chooses the action with the largest estimated value while using exploration to try alternatives. The Module Five implementation used experience replay, a target network, and an epsilon-greedy action-selection strategy.
+My prior assignment illustrates how DQN’s learning can depend on its settings. The experiment notes report that the discount factor γ = 0.88 reached the CartPole target at episode 271, with a 197.76 average reward over the last 100 episodes. With γ = 0.999, the notes report reaching the target at episode 240 with a 195.08 average. The exploration-decay experiment completed training but did not reach the target threshold; its reported average at episode 291 was 139.2 (Curtis, 2026). These are DQN results from my previous assignment, not results from running REINFORCE or A2C. The comparison shows that a value-based agent learns through its estimates of action values, while policy-gradient agents learn the action-selection distribution itself.
+How Actor-Critic Differs
+Actor-critic is not a separate alternative that excludes both policy- and value-based learning. It is a hybrid architecture: the actor is policy-based, and the critic is value-based. The critic supplies a learning signal—often an advantage estimate—that helps the actor improve. This can reduce the variance of the policy-gradient update and allow more frequent updates than vanilla episodic REINFORCE. However, the critic’s estimates are imperfect, so actor-critic training can still be sensitive to learning rates, rollout length, and other hyperparameters. In summary, DQN learns action values and derives its decisions from them; REINFORCE learns a policy from episode returns; and A2C learns a policy while using a value critic to guide its updates.
+Conclusion
+CartPole can be solved through different reinforcement learning formulations. REINFORCE directly increases the probability of actions that lead to strong returns, while A2C combines a policy actor with a value critic and uses an advantage signal for more frequent learning. Comparing these methods with my DQN experiment clarified that value-based, policy-based, and actor-critic approaches differ primarily in what they learn and how they use reward information to improve behavior.
+
+ References
+Curtis, B. (2026). *5-1 assignment: Cartpole problem* [Jupyter Notebook exported as HTML]. CS 370 coursework.
+Yoon, C. (2018, December 30). *Deriving policy gradients and implementing REINFORCE*. Medium. https://medium.com/@thechrisyoon/deriving-policy-gradients-and-implementing-reinforce-f887949bd63
+Yoon, C. (2019, February 6). *Understanding actor critic methods: Preliminaries*. Towards Data Science. https://towardsdatascience.com/understanding-actor-critic-methods-931b97b6df3f
+Wu, Y., Mansimov, E., Liao, S., Radford, A., & Schulman, J. (2017, July 5). *OpenAI baselines: ACKTR & A2C*. OpenAI. https://openai.com/index/openai-baselines-acktr-a2c/
