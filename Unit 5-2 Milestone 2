@@ -1,0 +1,421 @@
+Treasure Hunt Game Notebook
+Read and Review Your Starter Code
+The theme of this project is a popular treasure hunt game in which the player needs to find the treasure before the pirate does. While you will not be developing the entire game, you will write the part of the game that represents the intelligent agent, which is a pirate in this case. The pirate will try to find the optimal path to the treasure using deep Q-learning.
+
+To Begin: Use this TreasureHuntGame_starterCode.ipynb file to complete your assignment.
+
+You have been provided with two Python classes and this notebook to help you with this assignment. The first class, TreasureMaze.py, represents the environment, which includes a maze object defined as a matrix. The second class, GameExperience.py, stores the episodes – that is, all the states that come in between the initial state and the terminal state. This is later used by the agent for learning by experience, called "exploration". This notebook shows how to play a game. Your task is to complete the deep Q-learning implementation in the qtrain() function for which a skeleton implementation has been provided.
+
+NOTE: The code block you will need to complete will have #TODO as a header.
+First, read and review the next few code and instruction blocks to understand the code that you have been given.
+Installations The following command will install the necessary Python libraries to necessary to run this application. If you see a "[notice] A new release of pip is available: 23.1.2 -> 25.2" at the end of the installation, you may disregard that statement.
+!pip install -r requirements.txt
+Requirement already satisfied: numpy==1.26.4 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from -r requirements.txt (line 1)) (1.26.4)
+Requirement already satisfied: keras in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from -r requirements.txt (line 2)) (3.4.1)
+Requirement already satisfied: absl-py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (2.1.0)
+Requirement already satisfied: rich in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (13.7.1)
+Requirement already satisfied: namex in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (0.0.8)
+Requirement already satisfied: h5py in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (3.11.0)
+Requirement already satisfied: optree in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (0.12.1)
+Requirement already satisfied: ml-dtypes in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (0.4.0)
+Requirement already satisfied: packaging in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from keras->-r requirements.txt (line 2)) (24.1)
+Requirement already satisfied: typing-extensions>=4.5.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from optree->keras->-r requirements.txt (line 2)) (4.12.2)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras->-r requirements.txt (line 2)) (3.0.0)
+Requirement already satisfied: pygments<3.0.0,>=2.13.0 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from rich->keras->-r requirements.txt (line 2)) (2.18.0)
+Requirement already satisfied: mdurl~=0.1 in /home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages (from markdown-it-py>=2.2.0->rich->keras->-r requirements.txt (line 2)) (0.1.2)
+
+[notice] A new release of pip is available: 24.1.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Tensorflow CPU Acceleration Warning
+GPU/CUDA/Memory Warnings/Errors: You may receive some errors referencing that GPUs will not be used, CUDA could not be found, or free system memory allocation errors. These and a few others, are standard errors that can be ignored here as they are environment based.
+
+Example messages:
+oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+from __future__ import print_function
+import os, sys, time, datetime, json, random
+import numpy as np
+import tensorflow as tf
+tf.config.set_visible_devices([], 'GPU')
+import os
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+from tensorflow.keras.models import clone_model
+from keras.models import Sequential
+from keras.layers import Dense, Activation, PReLU
+from keras.optimizers import SGD , Adam, RMSprop
+import matplotlib.pyplot as plt
+from TreasureMaze import TreasureMaze
+from GameExperience import GameExperience
+%matplotlib inline
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796340779.630085     824 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1796340779.687634     824 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+I0000 00:00:1796340779.689789     824 cuda_executor.cc:1015] successful NUMA node read from SysFS had negative value (-1), but there must be at least one NUMA node, so returning NUMA node zero. See more at https://github.com/torvalds/linux/blob/v6.0/Documentation/ABI/testing/sysfs-bus-pci#L344-L355
+Maze Object Generation
+NOTE: The following code block contains an 8x8 matrix that will be used as a maze object:
+maze = np.array([
+    [ 1.,  0.,  1.,  1.,  1.,  1.,  1.,  1.],
+    [ 1.,  0.,  1.,  1.,  1.,  0.,  1.,  1.],
+    [ 1.,  1.,  1.,  1.,  0.,  1.,  0.,  1.],
+    [ 1.,  1.,  1.,  0.,  1.,  1.,  1.,  1.],
+    [ 1.,  1.,  0.,  1.,  1.,  1.,  1.,  1.],
+    [ 1.,  1.,  1.,  0.,  1.,  0.,  0.,  0.],
+    [ 1.,  1.,  1.,  0.,  1.,  1.,  1.,  1.],
+    [ 1.,  1.,  1.,  1.,  0.,  1.,  1.,  1.]
+])
+Helper Functions and Global Variables
+This show() helper function allows a visual representation of the maze object:
+def show(qmaze):
+    plt.grid('on')
+    nrows, ncols = qmaze.maze.shape
+    ax = plt.gca()
+    ax.set_xticks(np.arange(0.5, nrows, 1))
+    ax.set_yticks(np.arange(0.5, ncols, 1))
+    ax.set_xticklabels([])
+    ax.set_yticklabels([])
+    canvas = np.copy(qmaze.maze)
+    for row,col in qmaze.visited:
+        canvas[row,col] = 0.6
+    pirate_row, pirate_col, _ = qmaze.state
+    canvas[pirate_row, pirate_col] = 0.3   # pirate cell
+    canvas[nrows-1, ncols-1] = 0.9 # treasure cell
+    img = plt.imshow(canvas, interpolation='none', cmap='gray')
+    return img
+The pirate agent can move in four directions: left, right, up, and down.
+
+Note: While the agent primarily learns by experience through exploitation, often, the agent can choose to explore the environment to find previously undiscovered paths. This is called "exploration" and is defined by epsilon. This value is the EXPLORATION values from the Cartpole assignment. The hyperparameters are provided here and used in the qtrain() method. You are encouraged to try various values for the exploration factor and see how the algorithm performs.
+LEFT = 0
+UP = 1
+RIGHT = 2
+DOWN = 3
+
+
+# Exploration factor
+epsilon = 1.0
+epsilon_min = 0.05
+epsilon_decay = 0.995
+patience = 10
+
+# Actions dictionary
+actions_dict = {
+    LEFT: 'left',
+    UP: 'up',
+    RIGHT: 'right',
+    DOWN: 'down',
+}
+
+num_actions = len(actions_dict)
+The sample code block and output below show creating a maze object and performing one action (DOWN), which returns the reward. The resulting updated environment is visualized.
+
+qmaze = TreasureMaze(maze)
+canvas, reward, game_over = qmaze.act(DOWN)
+print("reward=", reward)
+show(qmaze)
+reward= -0.04
+<matplotlib.image.AxesImage at 0x73c5cf29bc50>
+No description has been provided for this image
+NOTE: This play_game() function simulates a full game based on the provided trained model. The other parameters include the TreasureMaze object, the starting position of the pirate and max amount of steps to make sure the code does not get stuck in a loop.
+def play_game(model, qmaze, pirate_cell, max_steps=None):
+    qmaze.reset(pirate_cell)
+    envstate = qmaze.observe()
+    steps = 0
+    if max_steps is None:
+        max_steps = qmaze.maze.size * 4  # safety cutoff
+
+    while steps < max_steps:
+        state = np.asarray(envstate, dtype=np.float32)
+        if state.ndim == 1:
+            state = np.expand_dims(state, axis=0)
+
+        q_values = model(state, training=False).numpy()
+        action = np.argmax(q_values[0])
+
+        envstate, reward, game_status = qmaze.act(action)
+        steps += 1
+
+        if game_status == 'win':
+            return True
+        elif game_status == 'lose':
+            return False
+
+    return False  # timed out with no result
+Note: This completion_check() function helps you to determine whether the pirate can win any game at all. If your maze is not well designed, the pirate may not win any game at all. In this case, your training would not yield any result. The provided maze in this notebook ensures that there is a path to win and you can run this method to check.
+def completion_check(model, maze_or_qmaze, max_steps=None):
+    # Accept either raw numpy maze or TreasureMaze instance
+    if isinstance(maze_or_qmaze, TreasureMaze):
+        qmaze = maze_or_qmaze
+    else:
+        qmaze = TreasureMaze(maze_or_qmaze)
+
+    for cell in qmaze.free_cells:
+        if not qmaze.valid_actions(cell):
+            continue
+        if not play_game(model, qmaze, cell, max_steps=max_steps):
+            return False
+    return True
+Note: The build_model() function in the block below will build the neural network model. Review the code and note the number of layers, as well as the activation, optimizer, and loss functions that are used to train the model.
+def build_model(maze):
+    model = Sequential()
+    model.add(Dense(maze.size, input_shape=(maze.size,)))
+    model.add(PReLU())
+    model.add(Dense(maze.size))
+    model.add(PReLU())
+    model.add(Dense(num_actions))
+    model.compile(optimizer='adam', loss='mse')
+    return model
+Note: This train_step() helper function in the block below is used to help predict Q-values (quality values) in the current modelto see how good each action is in a given state and improve the Q-network by reducing the gap between what is predicted and what should have been predicted.
+
+If you're interested in reading up on the @tf.function, which is a decorator for Tensorflow to run this code into a TensorFlow computation graph, please refer to this link: https://www.tensorflow.org/guide/intro_to_graphs
+Tensorflow GPU Warning
+You will see a warning in red "INTERNAL: CUDA Runtime error: Failed call to cudaGetRuntimeVersion: Error loading CUDA libraries. GPU will not be used.". This is simply coming from Tensorflow skipping using GPU for this assignment.
+loss_fn = tf.keras.losses.MeanSquaredError()
+optimizer = tf.keras.optimizers.Adam()
+
+@tf.function
+def train_step(x, y):
+    with tf.GradientTape() as tape:
+        q_values = model(x, training=True)
+        loss = loss_fn(y, q_values)
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+#TODO: Complete the Q-Training Algorithm Code Block
+This is your deep Q-learning implementation. The goal of your deep Q-learning implementation is to find the best possible navigation sequence that results in reaching the treasure cell while maximizing the reward. In your implementation, you need to determine the optimal number of epochs to achieve a 100% win rate.
+Pseudocode:
+For each epoch: Reset the environment at a random starting cell agent_cell = randomly select a free cell
+Hint: Review the reset method in the TreasureMaze.py class.
+    Set the initial environment state
+    env_state should reference the environment's current state
+    Hint: Review the observe method in the TreasureMaze.py class.
+
+    While game status is not game over:
+       previous_envstate = env_state
+        Decide on an action:
+            - If possible, take a random valid exploration action and 
+              randomly choose action (left, right, up, down)
+              and assign it to an action variable
+            - Else, pick the best exploitation action from the model and assign it to an action variable
+              Hint: Review the predict method in the GameExperience.py class.
+
+       Retrieve the values below from the act() method.
+       env_state, reward, game_status = qmaze.act(action)
+       Hint: Review the act method in the TreasureMaze.py class.
+
+        Track the wins and losses from the game_status using win_history 
+     
+       Store the episode below in the Experience replay object
+       episode = [previous_envstate, action, reward, envstate, game_status]
+       Hint: Review the remember method in the GameExperience.py class.
+    
+       Train neural network model and evaluate loss
+       Hint: Call GameExperience.get_data to retrieve training data (input and target) 
+       and pass to the train_step method and assign it to batch_loss and append to the loss variable
+    
+  If the win rate is above the threshold and your model passes the completion check, that would be your epoch.
+Note: A 100% win rate DOES NOT EXPLICITLY MEAN that you have solved the maze. It simply indicates that during the last evaluation, the pirate happened to get to the treasure. Be sure to utilise the completion_check() function to validate your pirate found the treasure at every starting point and consistently!
+
+You will need to complete the section starting with #START_HERE. Please use the pseudocode above as guidance.
+
+def qtrain(model, maze, **opt):
+    global epsilon 
+    
+    # Training configuration
+    n_epoch = opt.get('n_epoch', 15000)
+    max_memory = opt.get('max_memory', 1000)
+    data_size = opt.get('data_size', 50)
+    target_update_freq = opt.get('target_update_freq', 50)
+    max_steps = opt.get('max_steps', maze.size * 4)
+    
+    # Start time
+    start_time = datetime.datetime.now()
+    
+    # Construct environment/game from numpy array: maze (see argument above)
+    qmaze = TreasureMaze(maze)
+    
+    # Target Network to better guide training
+    target_model = clone_model(model)
+    target_model.set_weights(model.get_weights())
+    
+    # Initialize experience replay object
+    experience = GameExperience(
+        model,
+        target_model,
+        max_memory=max_memory
+    )
+
+    #Track wins and training preformance
+    win_history = []
+    hsize = qmaze.maze.size // 2
+    win_rate = 0.0
+    loss = 0.0
+    n_episodes = 0
+    
+    # =============START_HERE================
+    for epoch in range(n_epoch): 
+        # Select a random free starting position
+        agent_cell = random.choice(qmaze.free_cells)
+        qmaze.reset(agent_cell)
+
+        # Observe the intial environment state
+        envstate = qmaze.observe()
+        game_status = 'not_over'
+        steps = 0
+
+        # Run one complete game episode
+        while game_status == 'not_over' and steps < max_steps:
+            previous_envstate = envstate
+
+            # Identify actions that do not lead into walls
+            # or outside the maze
+            valid_actions = qmaze.valid_actions()
+
+            # Explore or exploit using epsilon-greedy selection
+            if not valid_actions:
+                # no available moves: end this episode
+                break
+
+            elif random.random() <epsilon:
+                # Exploration: randomly select a valid action
+                action = random.choice(valid_actions)
+
+            else:
+                # Exploitation: select the valid action with
+                # the highest prediccted Q-value
+                predicted_q_values = experience.predict(envstate)
+
+                valid_q_values = {}
+                for valid_action in valid_actions:
+                    valid_q_values[valid_action] = predicted_q_values[valid_action]
+
+                action = max(
+                valid_q_values,
+                key=valid_q_values.get
+                )
+
+            # Execute the selected action
+            envstate, reward, game_status = qmaze.act(action)
+            steps += 1
+
+            # Mark terminal states, including the step limit
+            done = (
+                game_status != 'not_over'
+                or steps >= max_steps
+            )
+
+            # Store the experience for replaying training
+            episode = [ 
+                previous_envstate,
+                action,
+                reward,
+                envstate,
+                done
+            ]
+
+            experience.remember(episode)
+
+            # Record whether the pirate reached the treasure
+            win = 1 if game_status == 'win' else 0
+            win_history.append(win)
+            n_episodes += 1
+
+            # Generate a training batch from stored experiences
+            if len(experience.memory) >0:
+                inputs, targets = experience.get_data(data_size)
+
+            # Train the main Q-network
+            batch_loss = train_step(inputs, targets)
+            loss = float(batch_loss.numpy())
+
+            # Calculate the recent win rate
+            recent_wins = win_history[-hsize:]
+            win_rate = sum(recent_wins) / len(recent_wins)
+        
+            # Decay exploration as the agent learns
+            if win_rate > 0.9:
+                epsilon = epsilon_min
+            else:
+                epsilon = max(
+                    epsilon * epsilon_decay,
+                    epsilon_min
+                    )
+
+            # Periodically synchronize the target neetwork
+            if (epoch + 1) % target_update_freq == 0:
+                target_model.set_weights(model.get_weights())
+
+            # Display progress every 10 epochs
+            if (epoch + 1) % 10 == 0 or epoch == 0:
+                elapsed_time = datetime.datetime.now() - start_time
+
+            print(
+                "Epoch: {:03d}/{:d} | Loss: {:.4f} | "
+                "Episodes: {:d} |Win count: {:d} | "
+                "Win rate: {:.3f} | Time: {}".format(
+                    epoch +1,
+                    n_epoch,
+                    loss,
+                    n_episodes,
+                    sum(win_history),
+                    win_rate,
+                   str(elapsed_time).split('.')[0]
+                )
+            )
+
+            # Confirm that thepirate can win from every valid
+            # starting position before stopping training
+            if win_rate >= 0.999:
+                if completion_check(model, maze, max_steps=max_steps):
+                    print(
+                        "Reached 100% win rate and passed"
+                        "the completion check at epoch {}".format(epoch + 1)
+                    )
+                    break
+
+            # Report final training time
+            total_time = datetime.datetime.now() - start_time
+
+            print("Training complete in:", str(total_time).split('.')[0])
+
+            return model
+        
+Test Your Model
+Now we will start testing the deep Q-learning implementation. To begin, select Cell, then Run All from the menu bar. This will run your notebook. As it runs, you should see output begin to appear beneath the next few cells. The code below creates an instance of TreasureMaze. This does not show your actual training done.
+
+qmaze = TreasureMaze(maze)
+show(qmaze)
+<matplotlib.image.AxesImage at 0x73c5cf2f9410>
+No description has been provided for this image
+In the next code block, you will build your model using the build_model function and train it using deep Q-learning. Note: This step takes several minutes to fully run.
+
+WARNING If you did not attempt the assignment, the code will error out at this section.
+model = build_model(maze)
+qtrain(
+    model,
+    maze,
+    n_epoch=1000,
+    max_memory=8*maze.size,
+    data_size=32,
+    target_update_freq=50
+)
+/home/codio/.pyenv/versions/3.11.9/lib/python3.11/site-packages/keras/src/layers/core/dense.py:87: UserWarning: Do not pass an `input_shape`/`input_dim` argument to a layer. When using Sequential models, prefer using an `Input(shape)` object as the first layer in the model instead.
+  super().__init__(activity_regularizer=activity_regularizer, **kwargs)
+Epoch: 001/1000 | Loss: 0.0025 | Episodes: 1 |Win count: 0 | Win rate: 0.000 | Time: 0:00:01
+Training complete in: 0:00:01
+<Sequential name=sequential, built=True>
+Note: This cell will check to see if the model passes the completion check. Note: This could take several minutes.
+completion_check(model, qmaze)
+show(qmaze)
+<matplotlib.image.AxesImage at 0x73c6d012b8d0>
+No description has been provided for this image
+This cell will test your model for one game. It will start the pirate at the top-left corner and run play_game(). The agent should find a path from the starting position to the target (treasure). The treasure is located in the bottom-right corner.
+
+pirate_start = (0, 0)
+play_game(model, qmaze, pirate_start)
+show(qmaze)
+<matplotlib.image.AxesImage at 0x73c5c42452d0>
+No description has been provided for this image
+Save and Submit Your Work
+Hint: To use the markdown block below, double click in the Type Markdown and LaTeX: 𝛼2 block below, to turn it back to html, Run the cell.
+After you have finished creating the code for your notebook, save your work. Make sure that your notebook contains your name in the filename (e.g. Doe_Jane_ProjectTwo.html). Download this file as an .html file clicking on file in Jupyter Notebook, navigating down to Download as and clicking on .html. Download a copy of your .html file and submit it to Brightspace.
+
+ 
