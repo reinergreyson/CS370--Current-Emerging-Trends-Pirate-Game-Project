@@ -1,0 +1,122 @@
+ 
+CS 370
+PROJECT 1
+Brittany Curtis | CS 370 Current/Emerging Trends | 11/21/2026
+ AI & neural networks have become important components of modern social networking platforms. Via analyzation user behavior, companies can personalize content, recommend connections, suggest groups, & deliver targeted advertisements. These capabilities improve the user experience while generating revenue through advertising. However, collecting extensive amounts of personal information creates significant privacy &  regulatory concerns, particularly under the European Union's General Data Protection Regulation or GDPR for the rest of this paper.
+
+As the lead engineer, my responsibility is to evaluate how our company's existing personalization practices align with GDPR requirements & recommend changes that preserve the benefits of artificial intelligence without compromising user privacy. Although collecting behavioral data provides valuable information for personalization, the company must establish appropriate limitations on how information is collected, processed, stored, & shared. Compliance should be treated as an essential component of system design rather than an obstacle to technological development.
+
+How Neural Networks Work
+Neural networks are computational models designed to identify patterns & relationships within data. They are inspired by the interconnected structure of biological neurons, although their operation is based on mathematical calculations rather than biological processes. Neural networks are commonly used for classification, prediction, image recognition, & recommendation systems.
+
+A basic neural network consists of 3 primary components: an input layer, 1 or more hidden layers, & an output layer. The input layer receives information that the system will analyze. For example, a social networking platform might provide information about a user's previously viewed posts, clicked advertisements, followed accounts, & selected interests. This information is converted into numerical values that the network can process.
+
+The hidden layers perform calculations using interconnected artificial neurons. Each connection has an associated weight that determines how strongly one input influences another. During training, the network compares its predictions with known results & adjusts its weights to reduce errors. This process allows the network to recognize patterns in the information it receives.
+
+Finally, the output layer produces a classification or prediction. For example, a neural network might determine that a user is likely to be interested in technology discussions, gaming communities, or advertisements. The platform can then use these predictions to customize the content displayed to that user.
+
+The primary advantage of neural networks is their ability to identify complicated patterns across large datasets. However, their internal decision-making processes can be difficult to interpret. This limitation becomes particularly important when personal information is used to make predictions about individuals.
+
+Neural Networks & Personalized User Experiences
+Neural networks support personalization by analyzing user behavior & predicting what content an individual is most likely to engage with. Every interaction can provide additional information about user preferences. Clicking a post, watching a video, following an account, or spending several minutes reading an article can become an input into a recommendation model.
+
+These models continuously evaluate behavioral patterns & generate recommendations based on predicted interests. For example, if a user frequently interacts with computer programming content, the platform might recommend technology groups, educational articles, & advertisements for software products. As users continue interacting with the platform, additional information can help refine future recommendations.
+
+This approach provides business value because relevant recommendations can increase user engagement, improve advertising performance, & create additional opportunities for revenue. The company's reported advertising click-through rate demonstrates why personalization is an important part of its business model.
+
+However, these advantages introduce ethical concerns. A significant concern is algorithmic bias. Neural networks learn from historical information, meaning that inaccurate, incomplete, or biased training data can influence their predictions. For example, an algorithm might repeatedly recommend similar viewpoints because a user previously interacted with related content. Over time, this can limit exposure to different perspectives & contribute to information bubbles.
+
+Another concern involves the black-box nature of neural networks. Users generally cannot determine exactly why a particular advertisement, article, or recommendation appears in their feeds. Even developers may have difficulty explaining individual predictions produced by complicated models. This creates questions about transparency, fairness, & accountability.
+
+Additionally, extensive behavioral monitoring can create detailed profiles of individuals. These profiles may reveal interests, habits, locations, & other personal characteristics that users never intentionally disclosed. The company must therefore consider whether the benefits of collecting information justify the privacy risks.
+
+GDPR Principles & Their Effects on Personalization
+The GDPR establishes requirements for organizations that process personal information belonging to individuals in the European Union. Article 5 identifies seven fundamental principles that directly affect the company's personalization practices (European Parliament & Council of the European Union, 2016).
+
+	Transparency: Organizations must explain how & why personal information is collected & processed. Our company should provide understandable privacy notices explaining how behavioral information contributes to recommendation algorithms & targeted advertising. Users should not have to interpret complicated technical documentation to understand how their information is being used.
+
+	Purpose Limitation: Personal information must be collected for specified, explicit, & legitimate purposes. The company should identify the purposes of each data collection activity before gathering information. Data collected to improve recommendations should not automatically become available for unrelated purposes, such as developing entirely different advertising profiles.
+
+	Data Minimization: Organizations should collect only information that is adequate, relevant, & necessary for their stated purposes. Although collecting every possible user interaction may improve the amount of information available to neural networks, not every interaction is necessary for personalization. The company should evaluate which behavioral measurements provide meaningful value & eliminate unnecessary collection.
+
+	Accuracy: Organizations must take reasonable steps to ensure that personal information is accurate & corrected when necessary. Neural networks can produce inaccurate predictions when their training information is outdated or incorrect. The company should provide mechanisms for users to correct profile information, update preferences, & report inappropriate recommendations. It should also regularly evaluate training datasets & recommendation accuracy.
+
+	Storage Limitation: Personal information should not be retained longer than necessary for its intended purpose. Our current practice of continuously storing user interactions creates unnecessary privacy risks. The company should establish retention schedules that automatically delete or anonymize information after its approved retention period.
+
+	Confidentiality: Personal information must be protected against unauthorized access, disclosure, accidental loss, & destruction. The company should implement encryption, access controls, secure authentication, & monitoring systems to protect its databases & machine learning infrastructure.
+
+	Accountability: Organizations are responsible for demonstrating that their data processing practices comply with GDPR requirements. The company should maintain documentation explaining its data collection practices, processing purposes, security controls, & algorithmic assessments. Regular audits & Data Protection Impact Assessments should help identify potential compliance issues before they become violations.
+
+These principles demonstrate that GDPR compliance requires more than updating a privacy policy. It requires changes to the company's technical infrastructure, data management procedures, & organizational responsibilities.
+
+Legal & Business Implications
+The company's current business model presents several potential legal concerns. The most significant is whether collecting extensive behavioral information is supported by an appropriate lawful basis under Article 6 of the GDPR. Consent is one possible lawful basis, but it must be freely given, specific, informed, & unambiguous. Depending on the circumstances, legitimate interests may also provide a lawful basis, provided the organization's interests do not override the individual's rights & freedoms.
+
+The company must also consider Article 22, which addresses automated individual decision-making, including profiling. This provision gives individuals protections against decisions based solely on automated processing when those decisions produce legal effects or similarly significantly affect them. Ordinary content recommendations will not necessarily meet this significant-effect threshold. However, the company must evaluate whether particular profiling activities or automated decisions create more substantial consequences for users.
+
+The GDPR also provides individuals with rights concerning their personal information, including access, correction, erasure, & objection to certain processing activities. Individuals have a specific right to object to processing for direct marketing purposes, including related profiling. These rights must be supported by the company's systems rather than treated as optional customer service requests.
+
+Not collecting user information is technically possible, but it would significantly undermine the company's existing advertising & personalization model. Without behavioral information, neural networks would have fewer inputs available to identify user interests & generate relevant recommendations. The company would likely experience reduced personalization accuracy & potentially lower advertising engagement.
+
+However, eliminating data collection is not necessary to achieve GDPR compliance. Instead, the company should adopt a more selective approach. Collecting limited information for clearly defined purposes can preserve much of the value of personalization while reducing unnecessary privacy risks. The goal should be responsible data utilization rather than eliminating artificial intelligence from the business model.
+
+Recommended Adaptations & Privacy-Preserving AI Practices
+
+Several current approaches to artificial intelligence & machine learning can help organizations protect personal information while maintaining useful predictive capabilities.
+
+One promising approach is federated learning. Instead of transferring all raw user information to a centralized server, federated learning allows models to be trained using information stored on individual devices. Devices contribute model updates rather than routinely transmitting their underlying personal datasets. This approach can reduce the amount of sensitive information centralized by the company (McMahan & Thakurta, 2022).
+
+Another important technique is differential privacy. This approach introduces carefully calibrated mathematical noise into data processing or model training to limit how much the results reveal about any individual. Research by Abadi et al. (2016) demonstrated that differential privacy techniques can be incorporated into deep neural network training. However, privacy protections must be evaluated carefully because stronger privacy guarantees can affect model accuracy.
+
+The company should also consider data anonymization & pseudonymization. Removing direct identifiers or replacing them with randomly generated identifiers can reduce exposure if information is accessed without authorization. However, pseudonymized information may still qualify as personal data under GDPR if individuals can be reidentified. Anonymization must therefore be sufficiently strong to prevent identification.
+
+Finally, explainable artificial intelligence or XAI can help developers & auditors understand how models generate predictions. Although explainability does not eliminate bias, it can help identify problematic variables, investigate unexpected outcomes, & improve accountability.
+
+Based on these approaches, I recommend the following changes to our company's practices:
+
+	Redesign data collection: Establish specific purposes for every category of information collected. Eliminate unnecessary tracking & provide users with meaningful choices regarding optional personalization & advertising activities.
+
+	Improve transparency & consent management: Develop clear privacy notices explaining what information is collected, how recommendation systems use it, & how advertising profiles are created. Provide accessible controls for managing preferences & withdrawing consent when consent is the applicable lawful basis.
+
+	Implement retention policies: Establish defined retention periods for behavioral information & automatically delete information when it is no longer necessary. Separate operational records from information used to train personalization models.
+
+	Strengthen data security: Apply encryption, role-based access controls, secure authentication, & continuous monitoring. Restrict access to personal information to employees & systems with legitimate business requirements.
+
+	Improve algorithmic accountability: Regularly test neural networks for inaccurate predictions, discriminatory patterns, & unintended consequences. Maintain records of model development, training datasets, evaluation results, & changes to recommendation algorithms.
+
+	Adopt privacy-preserving machine learning: Evaluate federated learning & differential privacy for appropriate personalization applications. These technologies should be implemented alongside data minimization & lawful processing rather than treated as replacements for GDPR compliance.
+
+	Establish ongoing compliance reviews: Work with legal, engineering, security, & AI teams to conduct Data Protection Impact Assessments when processing is likely to create high risks to individual rights & freedoms. Document decisions & maintain procedures for responding to user requests & regulatory inquiries.
+
+These recommendations preserve the company's ability to use neural networks while establishing stronger protections for personal information. Although some changes may initially increase development costs or reduce the amount of information available for training, they can also reduce regulatory exposure & improve customer confidence.
+
+To wrap this all up, neural networks provide significant advantages for social networking platforms by identifying patterns, predicting user interests, & improving personalized recommendations. These capabilities support the company's advertising business model & contribute to a competitive user experience. However, the extensive collection & processing of behavioral information creates ethical & legal responsibilities that cannot be ignored.
+
+The GDPR does not prohibit personalization or the use of artificial intelligence. Instead, it establishes requirements for collecting & processing personal information responsibly. By implementing data minimization, transparency, retention controls, stronger security, algorithmic auditing, & privacy-preserving machine learning, the company can maintain valuable personalization capabilities while respecting individual privacy rights.
+
+As lead engineer, I recommend treating privacy as a fundamental design requirement throughout the development & operation of our AI systems. A business model that balances personalization with responsible data management will be better positioned to maintain customer trust, meet regulatory expectations, & remain competitive over the long term.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+References
+
+Abadi, M., Chu, A., Goodfellow, I., McMahan, H. B., Mironov, I., Talwar, K., & Zhang, L. (2016). Deep learning with differential privacy. Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 308–318. https://doi.org/10.1145/2976749.2978318 
+
+European Parliament & Council of the European Union. (2016). Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 (General Data Protection Regulation). Official Journal of the European Union. https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/ 
+
+McMahan, B., & Thakurta, A. (2022, February 28). Federated learning with formal differential privacy guarantees. Google Research. https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/ 
+
+National Institute of Standards and Technology. (2025). Guidelines for evaluating differential privacy guarantees (NIST Special Publication 800-226). U.S. Department of Commerce. https://doi.org/10.6028/NIST.SP.800-226 
